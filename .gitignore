@@ -1,0 +1,22 @@
+# Cache
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+desktop.ini
+
+# Large binary (per ora committiamo lo screenshots perché sono < 2MB ciascuno)
+# Se il repo cresce, spostare in LFS:
+# EVIDENCE/screenshots/desktop/*.png filter=lfs diff=lfs merge=lfs -text
+# EVIDENCE/screenshots/mobile/*.png filter=lfs diff=lfs merge=lfs -text
+# EVIDENCE/lighthouse/*.json filter=lfs diff=lfs merge=lfs -text
