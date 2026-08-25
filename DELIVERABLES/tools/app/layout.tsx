@@ -1,20 +1,12 @@
 import type { Metadata } from 'next';
-import { Inter, Lora } from 'next/font/google';
 import Link from 'next/link';
 import ThemeToggle from '@/components/ui/ThemeToggle';
 import './globals.css';
 
-const inter = Inter({
-  subsets: ['latin'],
-  variable: '--font-inter',
-  display: 'swap'
-});
-
-const lora = Lora({
-  subsets: ['latin'],
-  variable: '--font-lora',
-  display: 'swap'
-});
+// NOTE: next/font/google in Next.js 14.2.15 doesn't ship Geist.
+// Loading via CDN <link> in <head> (same approach as the design mockup).
+const geistStylesheet =
+  'https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@300..600&display=swap';
 
 // Script inline per applicare il tema PRIMA della hydration.
 const themeBootstrapScript = `
@@ -24,10 +16,10 @@ const themeBootstrapScript = `
     if (saved === 'light' || saved === 'dark') {
       document.documentElement.setAttribute('data-theme', saved);
     } else {
-      document.documentElement.setAttribute('data-theme', 'dark');
+      document.documentElement.setAttribute('data-theme', 'light');
     }
   } catch (e) {
-    document.documentElement.setAttribute('data-theme', 'dark');
+    document.documentElement.setAttribute('data-theme', 'light');
   }
 })();
 `;
@@ -54,8 +46,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="it" data-theme="dark" className={`${inter.variable} ${lora.variable}`}>
+    <html lang="it" data-theme="light">
       <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link rel="stylesheet" href={geistStylesheet} />
         <script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
       </head>
       <body className="radial-glow min-h-screen bg-base text-primary-fg antialiased">

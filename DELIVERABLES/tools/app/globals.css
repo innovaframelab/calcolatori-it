@@ -1,7 +1,7 @@
 /* ============================================================================
-   Calcolatori IT — Design System 2026
-   Dark mode default, light mode via [data-theme=light].
-   Tokens esposti come CSS variables per supportare toggle runtime.
+   Calcolatori IT — Design System v2 ("Gooey Premium")
+   Sostituisce DELIVERABLES/tools/app/globals.css
+   Light di default, dark via [data-theme='dark'].
    ============================================================================ */
 
 @tailwind base;
@@ -10,274 +10,315 @@
 
 @layer base {
   :root,
-  [data-theme='dark'] {
-    /* dark mode (default) */
-    --bg-base: #0a0a0a;
-    --bg-surface: rgba(255, 255, 255, 0.04);
-    --bg-surface-strong: rgba(255, 255, 255, 0.08);
-    --bg-surface-border: rgba(255, 255, 255, 0.12);
-    --bg-surface-border-strong: rgba(255, 255, 255, 0.2);
-    --fg-primary: #f5f5f5;
-    --fg-secondary: rgba(255, 255, 255, 0.65);
-    --fg-tertiary: rgba(255, 255, 255, 0.45);
-    --accent: #22c55e;
-    --accent-hover: #16a34a;
-    --accent-foreground: #052e16; /* dark text on green bg */
-    --accent-glow: rgba(34, 197, 94, 0.35);
-    --danger: #f87171;
-    --warning: #fbbf24;
-    --gradient-radial: radial-gradient(
-        ellipse 800px 600px at 0% 0%,
-        rgba(255, 255, 255, 0.06),
-        transparent 60%
-      );
-    --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.4);
-    --shadow-glow: 0 0 24px var(--accent-glow);
-    color-scheme: dark;
+  [data-theme='light'] {
+    /* superfici */
+    --canvas: #f1eeea;
+    --canvas-2: #e8e3dd;
+    --canvas-3: #fbf9f7;
+    --surface: #ffffff;
+    --surface-soft: rgba(255, 255, 255, 0.66);
+    --surface-sunk: rgba(23, 21, 15, 0.035);
+
+    /* tratti */
+    --line: rgba(23, 21, 15, 0.10);
+    --line-soft: rgba(23, 21, 15, 0.06);
+
+    /* testo */
+    --ink: #17150f;
+    --ink-2: rgba(23, 21, 15, 0.56);
+    --ink-3: rgba(23, 21, 15, 0.34); /* SOLO decorativo: vedi regola in fondo */
+
+    /* azione */
+    --btn: #131210;
+    --btn-ink: #faf8f5;
+    --accent: #c7e928;
+    --accent-ink: #1d2405;
+
+    /* elevazione */
+    --shadow-sm: 0 1px 2px rgba(23, 21, 15, 0.05), 0 6px 18px -8px rgba(23, 21, 15, 0.10);
+    --shadow-md: 0 2px 6px rgba(23, 21, 15, 0.05), 0 24px 48px -24px rgba(23, 21, 15, 0.22);
+    --shadow-lg: 0 4px 10px rgba(23, 21, 15, 0.06), 0 48px 90px -40px rgba(23, 21, 15, 0.30);
+
+    /* gradienti card — uno per categoria di tool */
+    --grad-olive: radial-gradient(130% 120% at 8% 92%, #dcf05a 0%, #a8c236 22%, #6e8626 48%, #3f5119 74%, #2a3814 100%);
+    --grad-clay:  radial-gradient(130% 120% at 12% 92%, #f6d3b0 0%, #dfa285 26%, #b4756a 54%, #7c4a48 80%, #5a3634 100%);
+    --grad-mist:  radial-gradient(130% 120% at 20% 15%, #ffffff 0%, #f4efe8 48%, #e4dbd0 100%);
+    --grad-bone:  radial-gradient(130% 120% at 25% 20%, #ffffff 0%, #efe9e1 55%, #ded4c8 100%);
+
+    /* alone ambientale */
+    --glow-1: radial-gradient(closest-side, rgba(201, 233, 92, 0.42), transparent 72%);
+    --glow-2: radial-gradient(closest-side, rgba(223, 162, 133, 0.38), transparent 72%);
+    --glow-3: radial-gradient(closest-side, rgba(255, 255, 255, 0.85), transparent 70%);
+
+    /* raggi */
+    --r-pill: 999px;
+    --r-sm: 20px;
+    --r-md: 26px;
+    --r-lg: 34px;
+    --r-xl: 44px;
+
+    color-scheme: light;
   }
 
-  [data-theme='light'] {
-    --bg-base: #fafafa;
-    --bg-surface: rgba(255, 255, 255, 0.85);
-    --bg-surface-strong: rgba(255, 255, 255, 1);
-    --bg-surface-border: rgba(0, 0, 0, 0.08);
-    --bg-surface-border-strong: rgba(0, 0, 0, 0.16);
-    --fg-primary: #0a0a0a;
-    --fg-secondary: rgba(0, 0, 0, 0.65);
-    --fg-tertiary: rgba(0, 0, 0, 0.45);
-    --accent: #16a34a;
-    --accent-hover: #15803d;
-    --accent-foreground: #ffffff;
-    --accent-glow: rgba(22, 163, 74, 0.25);
-    --danger: #dc2626;
-    --warning: #d97706;
-    --gradient-radial: radial-gradient(
-        ellipse 800px 600px at 0% 0%,
-        rgba(0, 0, 0, 0.04),
-        transparent 60%
-      );
-    --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.08);
-    --shadow-glow: 0 0 24px var(--accent-glow);
-    color-scheme: light;
+  [data-theme='dark'] {
+    --canvas: #100f0d;
+    --canvas-2: #17150f;
+    --canvas-3: #1b1915;
+    --surface: rgba(255, 255, 255, 0.048);
+    --surface-soft: rgba(255, 255, 255, 0.035);
+    --surface-sunk: rgba(255, 255, 255, 0.05);
+    --line: rgba(245, 241, 235, 0.12);
+    --line-soft: rgba(245, 241, 235, 0.07);
+    --ink: #f5f1eb;
+    --ink-2: rgba(245, 241, 235, 0.60);
+    --ink-3: rgba(245, 241, 235, 0.36);
+    --btn: #f5f1eb;
+    --btn-ink: #131210;
+    --accent: #c7e928;
+    --accent-ink: #1d2405;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 20px -10px rgba(0, 0, 0, 0.6);
+    --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.45), 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+    --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.5), 0 60px 110px -50px rgba(0, 0, 0, 0.9);
+    --grad-olive: radial-gradient(130% 120% at 8% 92%, #cbe64a 0%, #93b02e 24%, #5c7420 52%, #334415 78%, #202c10 100%);
+    --grad-clay:  radial-gradient(130% 120% at 12% 92%, #eec3a0 0%, #cf8f74 26%, #9c635b 54%, #66393a 80%, #45272a 100%);
+    --grad-mist:  radial-gradient(130% 120% at 20% 15%, rgba(255,255,255,.11) 0%, rgba(255,255,255,.05) 55%, rgba(255,255,255,.02) 100%);
+    --grad-bone:  radial-gradient(130% 120% at 25% 20%, rgba(255,255,255,.09) 0%, rgba(255,255,255,.04) 55%, rgba(255,255,255,.015) 100%);
+    --glow-1: radial-gradient(closest-side, rgba(147, 176, 46, 0.30), transparent 72%);
+    --glow-2: radial-gradient(closest-side, rgba(160, 98, 80, 0.30), transparent 72%);
+    --glow-3: radial-gradient(closest-side, rgba(255, 255, 255, 0.10), transparent 70%);
+    color-scheme: dark;
   }
 
   html {
     scroll-behavior: smooth;
-    background-color: var(--bg-base);
-    color: var(--fg-primary);
+    background: var(--canvas);
   }
 
   body {
-    background-color: var(--bg-base);
-    color: var(--fg-primary);
-    font-family: var(--font-inter), system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: var(--canvas);
+    color: var(--ink);
+    /* Geist sostituisce Inter; Geist Mono per le micro-label. Lora rimossa. */
+    font-family: var(--font-geist), system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-feature-settings: 'cv11', 'ss01';
+    text-wrap: pretty;
+    transition: background 500ms ease, color 500ms ease;
     min-height: 100vh;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-lora), Georgia, 'Times New Roman', serif;
-    letter-spacing: -0.02em;
+  /* Titoli: NON serif. Peso leggero, tracking negativo, scala grande. */
+  h1, h2, h3, h4 {
+    font-weight: 300;
+    letter-spacing: -0.035em;
+    margin: 0;
   }
+  h1 { font-size: clamp(44px, 5.4vw, 78px); line-height: 0.98; letter-spacing: -0.045em; }
+  h2 { font-size: clamp(32px, 3.6vw, 50px); line-height: 1.02; }
+  h3 { font-size: 29px; line-height: 1.04; }
 
-  ::selection {
-    background-color: var(--accent);
-    color: var(--accent-foreground);
-  }
+  ::selection { background: var(--accent); color: var(--accent-ink); }
 
-  /* Focus ring globale, accent verde menta. */
-  :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-    border-radius: 0.375rem;
-  }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 12px; }
+
+  input[type='range'] { accent-color: var(--accent); }
+
+  summary { list-style: none; cursor: pointer; }
+  summary::-webkit-details-marker { display: none; }
 }
 
 @layer components {
-  /* Glass card riusabile: bg-surface + dashed border + backdrop-blur + shadow. */
-  .glass-card {
-    background-color: var(--bg-surface);
-    border: 1px dashed var(--bg-surface-border);
-    border-radius: 1rem;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: var(--shadow-card);
+  /* --- Micro-label mono: eyebrow di sezione, unità, stati ------------------ */
+  .label-mono {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-2); /* vedi la regola su --ink-3 in fondo al file */
+  }
+
+  /* --- Card ---------------------------------------------------------------- */
+  .card {
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    border: 1px solid var(--line-soft);
+    box-shadow: var(--shadow-sm);
+    padding: 26px;
+  }
+
+  /* Card "gooey": gradiente + grana. Variare solo il --card-grad. */
+  .card-gooey {
     position: relative;
     overflow: hidden;
+    border-radius: var(--r-lg);
+    padding: 26px;
+    background: var(--card-grad, var(--grad-olive));
+    box-shadow: var(--shadow-md);
+    color: #f7ffe2;
   }
-
-  .glass-card-hover {
-    transition:
-      border-color 200ms ease,
-      transform 200ms ease,
-      box-shadow 200ms ease;
+  .card-gooey::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0.3;
+    mix-blend-mode: overlay;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E");
   }
-
-  .glass-card-hover:hover {
-    border-color: var(--bg-surface-border-strong);
-    transform: translateY(-2px);
-    box-shadow:
-      var(--shadow-card),
-      0 0 0 1px var(--bg-surface-border-strong);
+  .card-gooey::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
   }
+  .card-gooey--olive { --card-grad: var(--grad-olive); color: #f7ffe2; }
+  .card-gooey--clay  { --card-grad: var(--grad-clay);  color: #fff3e9; }
 
-  /* Radial glow background applicato a <body> o a wrapper sezioni. */
-  .radial-glow {
-    background: var(--gradient-radial);
+  .card-lift { transition: transform 320ms cubic-bezier(.2,.8,.2,1), box-shadow 320ms; }
+  .card-lift:hover { transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+
+  /* --- Dato grande (il "730" del design system) ---------------------------- */
+  .metric {
+    font-size: clamp(48px, 6vw, 74px);
+    font-weight: 200;
+    letter-spacing: -0.055em;
+    line-height: 0.9;
   }
+  .metric-sm { font-size: 52px; font-weight: 200; letter-spacing: -0.06em; line-height: 1; }
+  .metric-unit { font-size: 0.42em; color: var(--ink-3); }
 
-  /* Dashed border accent (per divider / focus states su card selezionate). */
-  .dashed-border-accent {
-    border: 1px dashed var(--accent);
+  /* --- Pill / bottoni ------------------------------------------------------ */
+  .pill-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: var(--r-pill);
+    background: var(--surface-soft);
+    border: 1px solid var(--line-soft);
+    box-shadow: var(--shadow-sm);
   }
+  .pill-nav > a,
+  .pill-nav > button {
+    padding: 8px 15px;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 12.5px;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+    transition: background 240ms, color 240ms;
+  }
+  .pill-nav > a:hover,
+  .pill-nav > button:hover { background: var(--surface-sunk); color: var(--ink); }
+  .pill-nav > [aria-current='page'],
+  .pill-nav > .is-active { background: var(--btn); color: var(--btn-ink); }
 
-  /* Pulsante primario — sfondo accent, hover glow. */
+  /* CTA nera con pastiglia accent + freccia ↗ */
   .btn-primary {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1.5rem;
-    border-radius: 0.625rem;
-    background-color: var(--accent);
-    color: var(--accent-foreground);
-    font-weight: 600;
-    transition:
-      background-color 150ms ease,
-      box-shadow 200ms ease,
-      transform 150ms ease;
-    box-shadow: 0 0 0 0 var(--accent-glow);
+    gap: 11px;
+    padding: 13px 12px 13px 22px;
+    border-radius: var(--r-pill);
+    background: var(--btn);
+    color: var(--btn-ink);
+    font-size: 14.5px;
+    box-shadow: var(--shadow-md);
+    transition: transform 220ms cubic-bezier(.2,.8,.2,1);
+  }
+  .btn-primary:hover { transform: translateY(-2px); }
+  .btn-primary > .btn-arrow {
+    width: 28px; height: 28px;
+    border-radius: var(--r-pill);
+    background: var(--accent);
+    color: var(--accent-ink);
+    display: grid; place-items: center;
   }
 
-  .btn-primary:hover {
-    background-color: var(--accent-hover);
-    box-shadow: 0 0 24px var(--accent-glow);
-  }
-
-  .btn-primary:active {
-    transform: scale(0.98);
-  }
-
-  /* Pulsante secondario — vetro. */
-  .btn-secondary {
+  .btn-ghost {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1.5rem;
-    border-radius: 0.625rem;
-    background-color: var(--bg-surface-strong);
-    border: 1px solid var(--bg-surface-border);
-    color: var(--fg-primary);
-    font-weight: 500;
-    transition:
-      background-color 150ms ease,
-      border-color 150ms ease;
+    padding: 13px 22px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+    font-size: 14.5px;
+    transition: border-color 220ms, color 220ms;
+  }
+  .btn-ghost:hover { border-color: var(--ink-3); color: var(--ink); }
+
+  /* --- Icona in cerchio sottile (mai riempita) ---------------------------- */
+  .icon-chip {
+    display: grid;
+    place-items: center;
+    width: 44px; height: 44px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+  }
+  .icon-chip--sm { width: 34px; height: 34px; }
+  .icon-chip--on-gooey { border-color: rgba(255, 255, 255, 0.4); color: currentColor; }
+
+  /* Bottone circolare nero ↗ dentro le card gooey */
+  .icon-action {
+    display: grid; place-items: center;
+    width: 38px; height: 38px;
+    border-radius: var(--r-pill);
+    background: #131210;
+    color: #f7ffe2;
   }
 
-  .btn-secondary:hover {
-    background-color: var(--bg-surface);
-    border-color: var(--bg-surface-border-strong);
+  /* --- Chip di stato ------------------------------------------------------- */
+  .chip {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--line);
+    color: var(--ink-2);
+  }
+  .chip--on-gooey { border-color: rgba(255, 255, 255, 0.3); color: inherit; }
+
+  /* --- Sfondo ambientale (blob lenti + grana) ----------------------------- */
+  .ambient { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+  .ambient-blob { position: absolute; filter: blur(30px); animation: drift 34s ease-in-out infinite; }
+  .ambient-grain {
+    position: absolute; inset: 0; opacity: 0.5; mix-blend-mode: soft-light;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
   }
 
-  /* Input field — bg trasparente, border dashed, focus ring verde menta. */
-  .input-field {
-    display: block;
-    width: 100%;
-    background-color: var(--bg-surface);
-    border: 1px solid var(--bg-surface-border);
-    border-radius: 0.5rem;
-    padding: 0.625rem 0.875rem;
-    color: var(--fg-primary);
-    font-size: 0.95rem;
-    line-height: 1.4;
-    transition:
-      border-color 150ms ease,
-      background-color 150ms ease;
+  @keyframes drift {
+    0%   { transform: translate3d(0, 0, 0) scale(1); }
+    33%  { transform: translate3d(4%, -5%, 0) scale(1.10); }
+    66%  { transform: translate3d(-5%, 4%, 0) scale(0.94); }
+    100% { transform: translate3d(0, 0, 0) scale(1); }
   }
-
-  .input-field:focus {
-    outline: none;
-    border-color: var(--accent);
-    background-color: var(--bg-surface-strong);
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(14px); }
+    to   { opacity: 1; transform: none; }
   }
+  .rise { animation: rise 700ms ease-out both; }
 
-  .input-field::placeholder {
-    color: var(--fg-tertiary);
+  @media (prefers-reduced-motion: reduce) {
+    .ambient-blob, .rise { animation: none; }
   }
-
-  /* Icona quadrato con gradient — per le card categoria. */
-  .icon-tile {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 3rem;
-    height: 3rem;
-    border-radius: 0.625rem;
-    background: linear-gradient(
-      135deg,
-      var(--accent),
-      var(--accent-hover)
-    );
-    color: var(--accent-foreground);
-    box-shadow: 0 4px 12px var(--accent-glow);
-  }
-
-  /* Animazione fade-in per il reveal dei risultati. */
-  .fade-in-up {
-    animation: fadeInUp 360ms ease-out both;
-  }
-
-  @keyframes fadeInUp {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  /* Animazione smooth per details/summary FAQ. */
-  details summary {
-    cursor: pointer;
-    list-style: none;
-    }
-
-  details summary::-webkit-details-marker {
-    display: none;
-    }
-
-  details[open] .faq-answer {
-    animation: fadeInUp 280ms ease-out both;
-    }
-
-  /* Page transition — fade-in del main content ad ogni navigazione. */
-  .page-transition {
-    animation: pageFadeIn 320ms ease-out both;
-    }
-
-  @keyframes pageFadeIn {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    }
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+/* ---------------------------------------------------------------------------
+   REGOLA VINCOLANTE — --ink-3 NON e' un colore di testo.
+   Contrasto ~2.1:1 su --surface (~2.6:1 in dark): sotto il minimo di 4.5:1 per
+   il corpo del testo e sotto il 3:1 previsto anche per il testo grande.
+   Usarlo SOLO per: icone decorative, tratti, marcatori, e per la parte di un
+   titolo grande (>= 32px) che deve andare in secondo piano.
+   Per qualunque paragrafo, etichetta, chip o link: --ink-2, oppure --ink se
+   serve enfasi. Nessuna eccezione legata alla dimensione del font.
+   --------------------------------------------------------------------------- */
 
-  .text-pretty {
-    text-wrap: pretty;
-  }
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+  .text-pretty { text-wrap: pretty; }
 }

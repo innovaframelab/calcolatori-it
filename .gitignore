@@ -27,7 +27,17 @@ DELIVERABLES/_next_moved.bak/
 *.bak
 *.bak2
 
-# Test artifacts (E2E screenshots sono committed — utili per Claude)
+# Build output (deploy artifacts are generated from source on demand)
+DELIVERABLES/tools/dist/
+DELIVERABLES/tools/public_build_tmp/
+DELIVERABLES/tools/public_build/
+
+# Claude export workspace (private imports, not for repo)
+imports-premium-ui/
+imports-*/
+.claude-export/
+
+# Test artifacts (E2E screenshots are committed — useful for history)
 # EVIDENCE/test-reports/*-screenshots/*.png  # kept intentionally
 
 # Python preview server artifacts
