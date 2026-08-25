@@ -1,0 +1,6 @@
+User-Agent: *
+Allow: /
+Disallow: /api/
+
+Host: https://calcolatori.it
+Sitemap: https://calcolatori.it/sitemap.xml

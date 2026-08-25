@@ -1,0 +1,15 @@
+{
+  "url": "http://localhost:8765/calcolatore-tfr.html",
+  "result": {
+    "tfrNetto": "Domande frequenti",
+    "tfrRivalutato": "23.776,93 €",
+    "impostaStimata": "Nota ISTAT: L'inflazione ISTAT usata è una stima: per il calcolo definitivo serve la serie storica dei coefficienti di rivalutazione pubblicata dall'ISTAT (rilevazione FOI senza tabacchi). Il tasso annuo effettivo maturato può quindi differire da quello qui indicato.",
+    "rivalutazioneTotale": "3036,19 €",
+    "tfrLordo": "20.740,74 €",
+    "accantonamentoAnnuo": "Tasso di rivalutazione annuo\t1,5% + 75% × inflazioneISTAT\tTasso composto applicato sul saldo rivalutato esistente. Esempio: inflazione 2% → tasso = 3%.",
+    "tassoRivalutazioneEffettivo": "0,03 %",
+    "aliquotaApplicata": "0,23 %"
+  },
+  "consoleErrors": 0,
+  "errorSamples": []
+}

@@ -15,8 +15,26 @@ Thumbs.db
 .DS_Store
 desktop.ini
 
-# Large binary (per ora committiamo lo screenshots perché sono < 2MB ciascuno)
-# Se il repo cresce, spostare in LFS:
+# Node / Next.js (monorepo tools)
+node_modules/
+.next/
+.next.bak/
+.next.bak2/
+*.tsbuildinfo
+
+# Backup / build artifacts
+DELIVERABLES/_next_moved.bak/
+*.bak
+*.bak2
+
+# Test artifacts (E2E screenshots sono committed — utili per Claude)
+# EVIDENCE/test-reports/*-screenshots/*.png  # kept intentionally
+
+# Python preview server artifacts
+*.pyc
+__pycache__/
+
+# Future LFS (per ora sotto 2MB ciascuno, committati normali)
 # EVIDENCE/screenshots/desktop/*.png filter=lfs diff=lfs merge=lfs -text
 # EVIDENCE/screenshots/mobile/*.png filter=lfs diff=lfs merge=lfs -text
 # EVIDENCE/lighthouse/*.json filter=lfs diff=lfs merge=lfs -text

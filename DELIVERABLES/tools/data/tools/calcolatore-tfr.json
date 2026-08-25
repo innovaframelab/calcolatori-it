@@ -1,0 +1,191 @@
+{
+  "id": "calcolatore-tfr",
+  "title": "Calcolatore TFR (Trattamento di Fine Rapporto)",
+  "shortDescription": "Calcola il TFR netto accumulato con rivalutazione ISTAT annuale e stima della tassazione separata. Strumento divulgativo per pianificare dimissioni, licenziamento o pensione.",
+  "category": "lavoro",
+  "computeId": "computeTfr",
+  "inputs": [
+    {
+      "name": "retribuzioneLordaAnnua",
+      "label": "Retribuzione lorda annua (RAL)",
+      "type": "number",
+      "min": 0,
+      "step": 500,
+      "suffix": "€",
+      "helpText": "RAL al netto della quota TFR ma al lordo di imposte IRPEF. Esclude benefit non monetizzati (auto aziendale, buoni pasto, ecc.).",
+      "defaultValue": 28000
+    },
+    {
+      "name": "anniServizio",
+      "label": "Anni di servizio",
+      "type": "number",
+      "min": 0,
+      "max": 50,
+      "step": 1,
+      "suffix": "anni",
+      "helpText": "Anni completi di servizio presso lo stesso datore. Frazioni di anno vengono arrotondate per difetto.",
+      "defaultValue": 5
+    },
+    {
+      "name": "dataAssunzione",
+      "label": "Data di assunzione (opzionale)",
+      "type": "date",
+      "helpText": "Informativa: usata per contesto. Il calcolo utilizza gli anni di servizio indicati sopra."
+    },
+    {
+      "name": "inflazioneStimata",
+      "label": "Inflazione ISTAT annua stimata",
+      "type": "number",
+      "min": 0,
+      "max": 20,
+      "step": 0.5,
+      "suffix": "%",
+      "helpText": "Stima personale dell'inflazione annua. Default 2% (media storica UE). Il tasso di rivalutazione TFR è: 1,5% fisso + 75% di questo valore.",
+      "defaultValue": 2
+    },
+    {
+      "name": "tassazioneMedia",
+      "label": "Aliquota media tassazione separata",
+      "type": "number",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "suffix": "%",
+      "helpText": "Aliquota IRPEF media calcolata dall'Agenzia delle Entrate sui redditi degli ultimi 5 anni. Tipicamente tra 23% e 43%. Default 23% (1° scaglione). Per il calcolo esatto consulta la tua certificazione CU o il patronato.",
+      "defaultValue": 23
+    }
+  ],
+  "outputs": [
+    {
+      "name": "tfrNetto",
+      "label": "TFR netto stimato (rivalutato − imposta)",
+      "format": "currency",
+      "highlight": true
+    },
+    {
+      "name": "tfrRivalutato",
+      "label": "TFR lordo rivalutato",
+      "format": "currency"
+    },
+    {
+      "name": "impostaStimata",
+      "label": "Imposta sostitutiva stimata",
+      "format": "currency"
+    },
+    {
+      "name": "rivalutazioneTotale",
+      "label": "Rivalutazione ISTAT complessiva",
+      "format": "currency"
+    },
+    {
+      "name": "tfrLordo",
+      "label": "TFR lordo (senza rivalutazione)",
+      "format": "currency"
+    },
+    {
+      "name": "accantonamentoAnnuo",
+      "label": "Accantonamento annuo (RAL / 13,5)",
+      "format": "currency"
+    },
+    {
+      "name": "tassoRivalutazioneEffettivo",
+      "label": "Tasso di rivalutazione effettivo",
+      "format": "percentage"
+    },
+    {
+      "name": "aliquotaApplicata",
+      "label": "Aliquota media applicata",
+      "format": "percentage"
+    },
+    {
+      "name": "errore",
+      "label": "Messaggio",
+      "format": "text"
+    }
+  ],
+  "faq": [
+    {
+      "question": "Come si calcola il TFR?",
+      "answer": "Il TFR (Trattamento di Fine Rapporto), comunemente chiamato \"liquidazione\", si calcola accantonando ogni anno il 6,91% della retribuzione lorda annua, ovvero la RAL divisa per 13,5. Dopo il primo anno il TFR si rivaluta annualmente con un tasso composto pari a 1,5% fisso più il 75% dell'inflazione ISTAT rilevata a dicembre."
+    },
+    {
+      "question": "Quando viene pagato il TFR?",
+      "answer": "Il TFR viene corrisposto al termine del rapporto di lavoro: alle dimissioni volontarie, al licenziamento, o al raggiungimento della pensione. Se il lavoratore ha scelto di destinare il TFR al fondo pensione complementare, la liquidazione viene erogata secondo le regole del fondo al momento del pensionamento."
+    },
+    {
+      "question": "Come funziona la rivalutazione ISTAT del TFR?",
+      "answer": "Ogni anno, a partire dal secondo, il TFR accumulato si rivaluta di un tasso composto pari all'1,5% (fisso per legge) più il 75% dell'inflazione ISTAT dell'anno precedente. Ad esempio, con inflazione al 2% la rivalutazione annua è 1,5% + 0,75 × 2% = 3%. La rivalutazione si applica in regime di interesse composto sull'intero saldo accumulato."
+    },
+    {
+      "question": "Quanto viene tassato il TFR?",
+      "answer": "Il TFR è soggetto a tassazione separata e non alla tassazione ordinaria IRPEF. L'aliquota è calcolata dall'Agenzia delle Entrate sulla base della media dei redditi percepiti negli anni precedenti e degli anni di servizio. In genere si colloca tra il 23% e il 43%. Questo calcolatore ti permette di impostare la tua aliquota stimata per ottenere una stima del netto."
+    },
+    {
+      "question": "Conviene destinare il TFR al fondo pensione?",
+      "answer": "Dipende dalla situazione personale. La tassazione sul TFR lasciato in azienda si applica sull'aliquota media (tra 23% e 43%), mentre quello destinato al fondo pensione beneficia della tassazione agevolata tra il 15% e il 9% in base agli anni di iscrizione. Verifica con un consulente fiscale prima della scelta."
+    },
+    {
+      "question": "Cosa succede in caso di anticipo del TFR?",
+      "answer": "Per legge il lavoratore dipendente può richiedere un'anticipazione fino al 70% del TFR maturato per spese sanitarie o acquisto della prima casa, o fino al 30% per qualsiasi altra esigenza personale. L'anticipo è consentito a condizione che sia trascorso almeno il periodo di qualificazione richiesto (in genere 8 anni)."
+    },
+    {
+      "question": "La rivalutazione ISTAT è uguale per tutti i lavoratori?",
+      "answer": "Sì, il tasso è fissato per legge (art. 2120 c.c.) e applicato identicamente da tutti i datori di lavoro. Cambia solo in base all'inflazione ISTAT rilevata anno per anno. Il tasso fisso dell'1,5% è una componente certa; la quota variabile (75% dell'inflazione) dipende dalla contingenza macroeconomica."
+    }
+  ],
+  "methodology": {
+    "title": "Come funziona il calcolo",
+    "intro": "Il calcolo segue la formula dell'art. 2120 del Codice Civile (TFR dei lavoratori dipendenti), aggiornata con la rivalutazione ISTAT prevista dalla L. 297/1982.",
+    "formulas": [
+      {
+        "label": "Accantonamento annuo",
+        "expression": "RAL / 13,5",
+        "note": "Equivale al 6,91% della RAL. La quota si matura per ogni anno di servizio (o frazione)."
+      },
+      {
+        "label": "TFR lordo",
+        "expression": "accantonamentoAnnuo × anniDiServizio",
+        "note": "Senza rivalutazione: è il capitale versato."
+      },
+      {
+        "label": "Tasso di rivalutazione annuo",
+        "expression": "1,5% + 75% × inflazioneISTAT",
+        "note": "Tasso composto applicato sul saldo rivalutato esistente. Esempio: inflazione 2% → tasso = 3%."
+      },
+      {
+        "label": "TFR rivalutato",
+        "expression": "Σ accantonamentiAnni × (1 + tasso)^(N−n)",
+        "note": "Ogni quota annua matura rivalutazione per gli anni restanti fino alla liquidazione."
+      },
+      {
+        "label": "Imposta sostitutiva",
+        "expression": "TFRrivalutato × aliquotaMedia",
+        "note": "Tassazione separata (art. 19 TUIR). L'aliquota media è calcolata dall'Agenzia delle Entrate sui redditi degli anni precedenti."
+      },
+      {
+        "label": "TFR netto",
+        "expression": "TFRrivalutato − impostaSostitutiva",
+        "note": "Netto stimato al lordo di eventuali addizionali regionali/comunali e detrazioni."
+      }
+    ],
+    "istatNote": "L'inflazione ISTAT usata è una stima: per il calcolo definitivo serve la serie storica dei coefficienti di rivalutazione pubblicata dall'ISTAT (rilevazione FOI senza tabacchi). Il tasso annuo effettivo maturato può quindi differire da quello qui indicato.",
+    "disclaimer": "Strumento a carattere divulgativo e orientativo. Non costituisce consulenza fiscale, previdenziale o legale. Per il calcolo ufficiale del tuo TFR netto, consulta il tuo datore di lavoro, un patronato (INCA, INAS, CISL, ACLI) o un commercialista iscritto all'Albo."
+  },
+  "seo": {
+    "title": "Calcolatore TFR Online 2026 | Stima Liquidazione e Rivalutazione",
+    "description": "Calcola gratis il tuo TFR netto con rivalutazione ISTAT e tassazione separata. Stima della liquidazione 2026.",
+    "keywords": [
+      "calcolatore TFR",
+      "calcolo TFR netto",
+      "liquidazione",
+      "rivalutazione ISTAT TFR",
+      "TFR netto 2026",
+      "tassazione separata TFR"
+    ],
+    "ogImage": "/og/calcolatore-tfr.png",
+    "canonical": "https://calcolatori.it/calcolatore-tfr"
+  },
+  "relatedTools": ["calcolo-imu"],
+  "publishedAt": "2026-08-25",
+  "updatedAt": "2026-08-25"
+}
