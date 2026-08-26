@@ -1,62 +1,46 @@
 /** @type {import('tailwindcss').Config} */
+// Sostituisce DELIVERABLES/tools/tailwind.config.js
 module.exports = {
   darkMode: ['class', '[data-theme="dark"]'],
-  content: [
-    './app/**/*.{ts,tsx}',
-    './components/**/*.{ts,tsx}'
-  ],
+  content: ['./app/**/*.{ts,tsx}', './components/**/*.{ts,tsx}'],
   theme: {
     extend: {
       colors: {
-        // brand-* mappato a CSS variables per supportare dark/light toggle.
-        brand: {
-          DEFAULT: 'var(--accent)',
-          500: 'var(--accent)',
-          600: 'var(--accent-hover)',
-          700: 'var(--accent-hover)'
-        },
-        bg: {
-          base: 'var(--bg-base)',
-          surface: 'var(--bg-surface)',
-          'surface-strong': 'var(--bg-surface-strong)'
-        },
-        fg: {
-          primary: 'var(--fg-primary)',
-          secondary: 'var(--fg-secondary)',
-          tertiary: 'var(--fg-tertiary)'
-        },
-        accent: {
-          glow: 'var(--accent-glow)',
-          DEFAULT: 'var(--accent)',
-          hover: 'var(--accent-hover)'
-        }
+        canvas: { DEFAULT: 'var(--canvas)', 2: 'var(--canvas-2)', 3: 'var(--canvas-3)' },
+        surface: { DEFAULT: 'var(--surface)', soft: 'var(--surface-soft)', sunk: 'var(--surface-sunk)' },
+        ink: { DEFAULT: 'var(--ink)', 2: 'var(--ink-2)', 3: 'var(--ink-3)' },
+        line: { DEFAULT: 'var(--line)', soft: 'var(--line-soft)' },
+        btn: { DEFAULT: 'var(--btn)', ink: 'var(--btn-ink)' },
+        accent: { DEFAULT: 'var(--accent)', ink: 'var(--accent-ink)' }
       },
       fontFamily: {
-        // Inter (sans geometrica) e Lora (serif heading) caricati via next/font.
-        sans: ['var(--font-inter)', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
-        serif: ['var(--font-lora)', 'Georgia', 'Times New Roman', 'serif']
+        // next/font: Geist + Geist_Mono. Inter e Lora rimossi.
+        sans: ['var(--font-geist)', 'system-ui', 'sans-serif'],
+        mono: ['var(--font-geist-mono)', 'ui-monospace', 'monospace']
+      },
+      borderRadius: {
+        pill: 'var(--r-pill)',
+        sm: 'var(--r-sm)',
+        md: 'var(--r-md)',
+        lg: 'var(--r-lg)',
+        xl: 'var(--r-xl)'
       },
       boxShadow: {
-        card: 'var(--shadow-card)',
-        glow: 'var(--shadow-glow)'
+        sm: 'var(--shadow-sm)',
+        md: 'var(--shadow-md)',
+        lg: 'var(--shadow-lg)'
       },
       backgroundImage: {
-        'gradient-radial': 'var(--gradient-radial)'
-      }
+        olive: 'var(--grad-olive)',
+        clay: 'var(--grad-clay)',
+        mist: 'var(--grad-mist)',
+        bone: 'var(--grad-bone)',
+        'glow-1': 'var(--glow-1)',
+        'glow-2': 'var(--glow-2)',
+        'glow-3': 'var(--glow-3)'
+      },
+      fontWeight: { hairline: '200', light: '300' }
     }
   },
-  plugins: [
-    // Plugin custom per utilities che dipendono dai token CSS.
-    function ({ addUtilities, addComponents }) {
-      addUtilities({
-        '.bg-base': { 'background-color': 'var(--bg-base)' },
-        '.bg-surface': { 'background-color': 'var(--bg-surface)' },
-        '.bg-surface-strong': { 'background-color': 'var(--bg-surface-strong)' },
-        '.border-glass': { 'border-color': 'var(--bg-surface-border)' },
-        '.text-primary-fg': { color: 'var(--fg-primary)' },
-        '.text-secondary-fg': { color: 'var(--fg-secondary)' },
-        '.text-tertiary-fg': { color: 'var(--fg-tertiary)' }
-      });
-    }
-  ]
+  plugins: []
 };
