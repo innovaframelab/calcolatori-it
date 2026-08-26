@@ -1,17 +1,8 @@
 'use client';
 
 /**
- * Sparkline — mini-chart SVG puro (no librerie esterne).
- * Mostra l'andamento anno-per-anno del TFR cumulato (rivalutato).
- * - X-axis: anno 1..N
- * - Y-axis: TFR cumulato a fine anno (€)
- * - Colori: gradient verde menta sotto la linea, bordo pieno accent
- * - Tooltip on hover (overlay HTML posizionato via mouse coords)
- *
- * Props:
- *  - rows: array di { anno, cumulatoRivalutato }
- *  - height: altezza SVG (default 80px)
- *  - ariaLabel: etichetta accessibile per screen reader
+ * Sparkline v4 — accent lime (#c7e928).
+ * SVG puro, viewBox 320×100, responsive via preserveAspectRatio="none".
  */
 
 import { useMemo, useRef, useState } from 'react';
@@ -19,7 +10,6 @@ import { useMemo, useRef, useState } from 'react';
 interface Row {
   anno: number;
   cumulatoRivalutato: number;
-  /** Tasso ISTAT applicato quell'anno (per il tooltip). Opzionale. */
   aliquotaISTAT?: number;
 }
 
@@ -29,15 +19,14 @@ interface Props {
   ariaLabel?: string;
 }
 
-export default function Sparkline({ rows, height = 80, ariaLabel = 'Andamento TFR anno per anno' }: Props) {
+export default function Sparkline({ rows, height = 90, ariaLabel = 'Andamento anno per anno' }: Props) {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const [hover, setHover] = useState<number | null>(null);
 
-  // Calcola geometria una sola volta per props.
   const geom = useMemo(() => {
     if (!rows || rows.length === 0) return null;
-    const W = 320; // viewBox width (responsive via preserveAspectRatio)
-    const H = 100; // viewBox height
+    const W = 320;
+    const H = 100;
     const padX = 8;
     const padY = 12;
     const maxY = Math.max(...rows.map((r) => r.cumulatoRivalutato));
@@ -56,23 +45,13 @@ export default function Sparkline({ rows, height = 80, ariaLabel = 'Andamento TF
     return { W, H, padX, padY, points, pathD, areaD, maxY };
   }, [rows]);
 
-  if (!geom) {
-    return (
-      <div
-        className="rounded-lg border border-glass bg-surface px-4 py-3 text-xs text-tertiary-fg"
-        aria-live="polite"
-      >
-        Inserisci almeno 1 anno per visualizzare la curva.
-      </div>
-    );
-  }
+  if (!geom) return null;
 
   const handleMove = (e: React.MouseEvent<SVGSVGElement>) => {
     const svg = svgRef.current;
     if (!svg) return;
     const rect = svg.getBoundingClientRect();
     const xPx = ((e.clientX - rect.left) / rect.width) * geom.W;
-    // Trova il punto più vicino
     let nearestIdx = 0;
     let minDist = Infinity;
     geom.points.forEach((p, i) => {
@@ -85,8 +64,6 @@ export default function Sparkline({ rows, height = 80, ariaLabel = 'Andamento TF
     setHover(nearestIdx);
   };
 
-  const handleLeave = () => setHover(null);
-
   const hoverPoint = hover !== null ? geom.points[hover] : null;
 
   return (
@@ -95,24 +72,21 @@ export default function Sparkline({ rows, height = 80, ariaLabel = 'Andamento TF
         ref={svgRef}
         viewBox={`0 0 ${geom.W} ${geom.H}`}
         preserveAspectRatio="none"
-        className="block h-[var(--spark-h)] w-full"
+        className="block h-[var(--spark-h)] w-full overflow-visible"
         style={{ ['--spark-h' as any]: `${height}px` }}
         onMouseMove={handleMove}
-        onMouseLeave={handleLeave}
+        onMouseLeave={() => setHover(null)}
         role="img"
-        aria-label={`${ariaLabel}: ${rows.length} anni, TFR finale € ${geom.maxY.toFixed(0)}`}
+        aria-label={`${ariaLabel}: ${rows.length} anni, totale € ${geom.maxY.toFixed(0)}`}
       >
         <defs>
           <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.35" />
+            <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.32" />
             <stop offset="100%" stopColor="var(--accent)" stopOpacity="0" />
           </linearGradient>
         </defs>
 
-        {/* Area riempita */}
         <path d={geom.areaD} fill="url(#sparkFill)" />
-
-        {/* Linea */}
         <path
           d={geom.pathD}
           fill="none"
@@ -122,7 +96,6 @@ export default function Sparkline({ rows, height = 80, ariaLabel = 'Andamento TF
           strokeLinejoin="round"
         />
 
-        {/* Puntini per ogni anno */}
         {geom.points.map((p, i) => (
           <circle
             key={i}
@@ -130,12 +103,11 @@ export default function Sparkline({ rows, height = 80, ariaLabel = 'Andamento TF
             cy={p.y}
             r={hover === i ? 3.2 : 1.6}
             fill="var(--accent)"
-            stroke="var(--bg-base)"
+            stroke="var(--canvas)"
             strokeWidth={hover === i ? 1.5 : 0.8}
           />
         ))}
 
-        {/* Indicator hover line */}
         {hoverPoint ? (
           <line
             x1={hoverPoint.x}
@@ -150,28 +122,23 @@ export default function Sparkline({ rows, height = 80, ariaLabel = 'Andamento TF
         ) : null}
       </svg>
 
-      {/* Tooltip HTML overlay (positioned in percentuale sulla larghezza SVG). */}
       {hoverPoint ? (
         <div
-          className="pointer-events-none absolute -top-1 z-10 -translate-y-full rounded-md border border-glass bg-surface-strong px-3 py-1.5 text-xs shadow-card"
-          style={{
-            left: `${(hoverPoint.x / geom.W) * 100}%`,
-            transform: `translate(-${(hoverPoint.x / geom.W) * 100}%, -100%)`
-          }}
+          className="pointer-events-none absolute -top-1 z-10 -translate-y-full rounded-md border border-line bg-surface px-3 py-1.5 text-xs shadow-md"
+          style={{ left: `${(hoverPoint.x / geom.W) * 100}%`, transform: `translate(-${(hoverPoint.x / geom.W) * 100}%, -100%)` }}
         >
-          <div className="font-mono font-semibold text-accent">
+          <div className="font-mono font-semibold text-accent-ink">
             Anno {hoverPoint.anno}: € {hoverPoint.cumulatoRivalutato.toLocaleString('it-IT', { maximumFractionDigits: 0 })}
           </div>
           {hoverPoint.aliquotaISTAT !== undefined ? (
-            <div className="text-[10px] text-tertiary-fg">
+            <div className="text-[10px] text-ink-2">
               rivalutazione ISTAT {(hoverPoint.aliquotaISTAT * 100).toFixed(2)}%
             </div>
           ) : null}
         </div>
       ) : null}
 
-      {/* X-axis labels (start, mid, end) */}
-      <div className="mt-1 flex justify-between text-[10px] text-tertiary-fg">
+      <div className="mt-1 flex justify-between text-[10px] text-ink-2">
         <span>Anno {rows[0].anno}</span>
         {rows.length > 2 ? <span>Anno {rows[Math.floor(rows.length / 2)].anno}</span> : null}
         <span>Anno {rows[rows.length - 1].anno}</span>

@@ -1,10 +1,5 @@
 'use client';
 
-/**
- * CounterUp — wrapper che applica useCountUp a un valore numerico.
- * Riusabile per qualsiasi output numerico.
- */
-
 import { useCountUp } from '@/lib/useCountUp';
 import { formatCurrency, formatDecimal, formatInteger, formatPercentage } from '@/lib/format';
 

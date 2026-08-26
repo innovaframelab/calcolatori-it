@@ -1,89 +1,55 @@
 'use client';
 
 /**
- * CalculatorTemplate v4 — banking mood (TD Bank / TransUnion inspired).
- *
- * Layout: STACK di LiquidCard impilate verticalmente:
- *  1. "Il tuo TFR" (highlight) — counter-up grande + trend badge + sparkline inline
- *  2. Form (input spalmati in LiquidCard compatte con label + helper inline)
- *  3. Risultati breakdown (timeline anno per anno)
- *  4. Related tool callout
- *
- * Stato gestito interamente client-side. La logica compute è riusata da `lib/compute.ts`.
+ * CalculatorTemplate v5 — v4 design system.
+ * Layout lineare: form in una card → risultati in una card separata.
+ * Il dato è l'eroe: .metric grande al centro, unità in .metric-unit.
  */
 
 import { useMemo, useRef, useState } from 'react';
 import type { ToolConfig } from '@/lib/schemas';
 import { getComputeFunction, type ComputeInput } from '@/lib/compute';
 import { formatValue } from '@/lib/format';
-import LiquidCard from './ui/LiquidCard';
-import Input from './ui/Input';
-import Button from './ui/Button';
+import Card from './ui/Card';
+import FormField from './ui/FormField';
+import MetricDisplay from './ui/MetricDisplay';
 import CounterUp from './ui/CounterUp';
 import Sparkline from './ui/Sparkline';
 import BarComparison from './ui/BarComparison';
-import RelatedToolCallout from './ui/RelatedToolCallout';
-import TonalIcon from './ui/TonalIcon';
-import TrendBadge from './ui/TrendBadge';
+import IconChip from './ui/IconChip';
 import { ICONS } from '@/lib/icons';
 
 interface Props {
   tool: ToolConfig;
+  /** Cross-link al tool correlato. */
   relatedToolCallout?: {
     href: string;
     message: string;
     cta: string;
-    categoryLabel: string;
   };
 }
 
 function buildInitialValues(tool: ToolConfig): ComputeInput {
   const out: ComputeInput = {};
   for (const f of tool.inputs) {
-    if (f.defaultValue !== undefined) {
-      out[f.name] = f.defaultValue;
-    } else if (f.type === 'number') {
-      out[f.name] = 0;
-    } else if (f.type === 'date') {
-      out[f.name] = '';
-    } else {
-      out[f.name] = f.options[0].value;
-    }
+    if (f.defaultValue !== undefined) out[f.name] = f.defaultValue;
+    else if (f.type === 'number') out[f.name] = 0;
+    else if (f.type === 'date') out[f.name] = '';
+    else out[f.name] = f.options[0].value;
   }
   return out;
-}
-
-/** Helper: somma input numerici raggruppati per label "money / years / tax". */
-function classifyInputs(tool: ToolConfig): { money: typeof tool.inputs; years: typeof tool.inputs; extra: typeof tool.inputs } {
-  const money: typeof tool.inputs = [];
-  const years: typeof tool.inputs = [];
-  const extra: typeof tool.inputs = [];
-  for (const f of tool.inputs) {
-    const suffix = (f as any).suffix as string | undefined;
-    if (suffix === '€' || /rendita|aliquota|ral|retrib/i.test(f.name)) {
-      money.push(f);
-    } else if (suffix === 'anni' || /anni/i.test(f.name)) {
-      years.push(f);
-    } else {
-      extra.push(f);
-    }
-  }
-  if (money.length === 0) extra.forEach((f) => money.push(f));
-  return { money, years, extra };
 }
 
 export default function CalculatorTemplate({ tool, relatedToolCallout }: Props) {
   const [values, setValues] = useState<ComputeInput>(() => buildInitialValues(tool));
   const [results, setResults] = useState<Record<string, any> | null>(null);
-  const [visible, setVisible] = useState(false);
   const [counterTrigger, setCounterTrigger] = useState(0);
   const formRef = useRef<HTMLFormElement | null>(null);
-  const topResultRef = useRef<HTMLDivElement | null>(null);
 
   const compute = useMemo(() => {
     try {
       return getComputeFunction(tool.computeId);
-    } catch (err) {
+    } catch {
       return null;
     }
   }, [tool.computeId]);
@@ -97,32 +63,32 @@ export default function CalculatorTemplate({ tool, relatedToolCallout }: Props) 
     if (!compute) return;
     const out = compute(values);
     setResults(out);
-    setVisible(false);
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        setVisible(true);
-        setCounterTrigger((t) => t + 1);
-        // Smooth scroll verso la prima card highlight
-        topResultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      });
-    });
+    setCounterTrigger((t) => t + 1);
   };
-
-  const computeError =
-    !compute ? `Funzione compute "${tool.computeId}" non disponibile nel registry.` : null;
 
   const errorMsg = results && typeof results.errore === 'string' ? results.errore : '';
   const isValid = !errorMsg && results !== null;
+  const computeError = !compute ? `Funzione compute "${tool.computeId}" non disponibile.` : null;
 
-  // Identifica l'output principale per la prima card highlight.
+  // Main output = primo highlight
   const mainOutput = tool.outputs.find((o) => o.highlight) ?? tool.outputs[0];
   const mainValue = results && mainOutput ? Number(results[mainOutput.name]) || 0 : 0;
 
-  // Trend: confronto TFR netto anno N vs anno N-1 (se esiste breakdownAnnuale).
-  const trendDeltaPct = useMemo(() => {
-    if (!results || !Array.isArray(results.breakdownAnnuale) || results.breakdownAnnuale.length < 2) {
-      return 0;
+  // Calcola la .metric "pulita" (senza € / unità — gestiti da prefix/suffix).
+  let mainDisplay = '';
+  if (results && mainOutput) {
+    if (mainOutput.format === 'currency') {
+      mainDisplay = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0 }).format(mainValue);
+    } else if (mainOutput.format === 'percentage') {
+      mainDisplay = (mainValue * 100).toLocaleString('it-IT', { maximumFractionDigits: 1 });
+    } else {
+      mainDisplay = mainValue.toLocaleString('it-IT', { maximumFractionDigits: 0 });
     }
+  }
+
+  // Trend (TFR only)
+  const trendDeltaPct = useMemo(() => {
+    if (!results || !Array.isArray(results.breakdownAnnuale) || results.breakdownAnnuale.length < 2) return 0;
     const rows = results.breakdownAnnuale;
     const last = rows[rows.length - 1].cumulatoRivalutato;
     const prev = rows[rows.length - 2].cumulatoRivalutato;
@@ -130,182 +96,130 @@ export default function CalculatorTemplate({ tool, relatedToolCallout }: Props) 
     return ((last - prev) / prev) * 100;
   }, [results]);
 
-  const inputs = classifyInputs(tool);
-
   return (
-    <div className="space-y-4">
-      {/* CARD 1 (top): "Il tuo TFR" — highlight + counter-up + trend + sparkline */}
-      <LiquidCard
-        ref={topResultRef as any}
-        emphasis={isValid ? 'highlight' : 'primary'}
-        className="space-y-4"
-      >
-        {isValid && mainOutput ? (
-          <>
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <TonalIcon
-                  path={tool.id === 'calcolatore-tfr' ? ICONS.wallet : ICONS.home}
-                  size="md"
+    <>
+      {/* ── CARD 1: form ─────────────────────────────────────────── */}
+      <Card>
+        <div className="mb-5 flex items-center justify-between">
+          <p className="label-mono">Inserisci i dati</p>
+          <IconChip path={ICONS.receipt} size="sm" />
+        </div>
+        <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
+          {tool.inputs.map((f) => {
+            if (f.type === 'select') {
+              return (
+                <FormField
+                  key={f.name}
+                  type="select"
+                  name={f.name}
+                  label={f.label}
+                  helpText={f.helpText}
+                  value={values[f.name] as string | number}
+                  options={f.options.map((o) => ({ value: o.value, label: o.label }))}
+                  onChange={(v) => handleChange(f.name, v)}
                 />
-                <div>
-                  <p className="text-xs uppercase tracking-widest text-tertiary-fg">Il tuo {tool.id === 'calcolatore-tfr' ? 'TFR netto' : 'IMU dovuta'}</p>
-                  <p className="text-[11px] text-tertiary-fg">Aggiornato in tempo reale</p>
-                </div>
-              </div>
-              {trendDeltaPct !== 0 && mainOutput.format === 'currency' && (
-                <TrendBadge delta={trendDeltaPct} label="vs anno prec." unit="%" />
-              )}
-            </div>
-
-            <div className="font-mono text-5xl font-bold tracking-tight text-accent sm:text-6xl">
-              <CounterUp
-                value={mainValue}
-                trigger={counterTrigger}
-                format={mainOutput.format as any}
+              );
+            }
+            if (f.type === 'date') {
+              return (
+                <FormField
+                  key={f.name}
+                  type="date"
+                  name={f.name}
+                  label={f.label}
+                  helpText={f.helpText}
+                  value={(values[f.name] as string) || ''}
+                  onChange={(v) => handleChange(f.name, v)}
+                />
+              );
+            }
+            return (
+              <FormField
+                key={f.name}
+                type="number"
+                name={f.name}
+                label={f.label}
+                helpText={f.helpText}
+                suffix={f.suffix as string | undefined}
+                min={(f as any).min}
+                max={(f as any).max}
+                step={(f as any).step}
+                value={values[f.name] as number}
+                onChange={(v) => handleChange(f.name, v)}
               />
-            </div>
+            );
+          })}
 
-            {/* Sparkline (TFR) o BarComparison (IMU) */}
-            {Array.isArray(results?.breakdownAnnuale) && results.breakdownAnnuale.length > 0 ? (
-              <Sparkline rows={results.breakdownAnnuale} height={70} ariaLabel="Andamento TFR anno per anno" />
-            ) : null}
-            {Array.isArray(results?.breakdownAliquote) && results.breakdownAliquote.length > 0 ? (
-              <BarComparison bars={results.breakdownAliquote} height={110} ariaLabel="Confronto aliquote IMU" />
-            ) : null}
-          </>
-        ) : (
-          <div className="space-y-2 text-center">
-            <TonalIcon path={ICONS.receipt} size="lg" className="mx-auto" />
-            <h2 className="font-serif text-2xl font-bold text-primary-fg">
-              Calcola il tuo {tool.id === 'calcolatore-tfr' ? 'TFR' : 'IMU'}
-            </h2>
-            <p className="text-sm text-secondary-fg">Inserisci i dati qui sotto e premi Calcola.</p>
-          </div>
-        )}
-      </LiquidCard>
-
-      {/* CARD 2 (form): input spalmati in LiquidCard compatte */}
-      <LiquidCard emphasis="primary" className="space-y-4">
-        {errorMsg ? (
-          <p className="rounded-lg border border-yellow-500/40 bg-yellow-500/10 p-3 text-sm text-yellow-200">
-            {errorMsg}
-          </p>
-        ) : null}
-
-        <form ref={formRef} onSubmit={handleSubmit} className="space-y-4">
-          {inputs.money.length > 0 ? (
-            <div className="space-y-3">
-              {inputs.money.map((f) => {
-                const suffix = (f as any).suffix as string | undefined;
-                if (f.type === 'select') {
-                  return (
-                    <Input
-                      key={f.name}
-                      type="select"
-                      name={f.name}
-                      label={f.label}
-                      helpText={f.helpText}
-                      value={values[f.name] as string | number}
-                      options={f.options.map((o) => ({ value: o.value, label: o.label }))}
-                      onChange={(v) => handleChange(f.name, v)}
-                    />
-                  );
-                }
-                if (f.type === 'date') {
-                  return (
-                    <Input
-                      key={f.name}
-                      type="date"
-                      name={f.name}
-                      label={f.label}
-                      helpText={f.helpText}
-                      value={(values[f.name] as string) || ''}
-                      onChange={(v) => handleChange(f.name, v)}
-                    />
-                  );
-                }
-                return (
-                  <Input
-                    key={f.name}
-                    type="number"
-                    name={f.name}
-                    label={f.label}
-                    helpText={f.helpText}
-                    suffix={suffix}
-                    min={(f as any).min}
-                    max={(f as any).max}
-                    step={(f as any).step}
-                    value={values[f.name] as number}
-                    onChange={(v) => handleChange(f.name, v)}
-                  />
-                );
-              })}
-            </div>
-          ) : null}
-
-          {inputs.years.length > 0 || inputs.extra.length > 0 ? (
-            <details className="rounded-lg border border-glass bg-surface p-3 open:bg-surface-strong">
-              <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wider text-secondary-fg">
-                Impostazioni avanzate
-              </summary>
-              <div className="mt-3 space-y-3">
-                {[...inputs.years, ...inputs.extra].map((f) =>
-                  f.type === 'select' ? (
-                    <Input
-                      key={f.name}
-                      type="select"
-                      name={f.name}
-                      label={f.label}
-                      helpText={f.helpText}
-                      value={values[f.name] as string | number}
-                      options={f.options.map((o) => ({ value: o.value, label: o.label }))}
-                      onChange={(v) => handleChange(f.name, v)}
-                    />
-                  ) : f.type === 'date' ? (
-                    <Input
-                      key={f.name}
-                      type="date"
-                      name={f.name}
-                      label={f.label}
-                      helpText={f.helpText}
-                      value={(values[f.name] as string) || ''}
-                      onChange={(v) => handleChange(f.name, v)}
-                    />
-                  ) : (
-                    <Input
-                      key={f.name}
-                      type="number"
-                      name={f.name}
-                      label={f.label}
-                      helpText={f.helpText}
-                      suffix={f.suffix}
-                      min={f.min}
-                      max={f.max}
-                      step={f.step}
-                      value={values[f.name] as number}
-                      onChange={(v) => handleChange(f.name, v)}
-                    />
-                  )
-                )}
-              </div>
-            </details>
-          ) : null}
-
-          <Button type="submit" variant="primary" arrow fullWidth>
-            Calcola
-          </Button>
+          <button
+            type="submit"
+            className="btn-primary mt-2 w-full justify-center sm:w-auto"
+          >
+            <span>Calcola</span>
+            <span className="btn-arrow" aria-hidden="true">
+              <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5">
+                <path
+                  fillRule="evenodd"
+                  d="M5.293 7.293a1 1 0 0 1 1.414 0L10 10.586l3.293-3.293a1 1 0 1 1 1.414 1.414l-4 4a1 1 0 0 1-1.414 0l-4-4a1 1 0 0 1 0-1.414z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </span>
+          </button>
         </form>
-      </LiquidCard>
+      </Card>
 
-      {/* CARD 3 (breakdown): timeline anno-per-anno + breakdown secondari */}
+      {computeError ? (
+        <div className="rounded-md border border-line bg-canvas-2 p-4 text-[13px] text-ink-2">
+          <strong>Errore:</strong> {computeError}
+        </div>
+      ) : null}
+
+      {/* ── CARD 2: risultato .metric ─────────────────────────────── */}
+      {isValid && mainOutput ? (
+        <Card>
+          <div className="flex items-center justify-between">
+            <p className="label-mono">{mainOutput.label}</p>
+            {trendDeltaPct !== 0 && (
+              <p className="font-mono text-[12px] text-ink-2">
+                {trendDeltaPct > 0 ? '+' : ''}
+                {trendDeltaPct.toFixed(1)}% vs anno prec.
+              </p>
+            )}
+          </div>
+
+          <div className="my-6">
+            <MetricDisplay
+              value={
+                <CounterUp
+                  value={mainValue}
+                  trigger={counterTrigger}
+                  format={mainOutput.format as any}
+                />
+              }
+              prefix={mainOutput.format === 'currency' ? '€' : undefined}
+              suffix={tool.id === 'calcolatore-tfr' ? '/ netto' : tool.id === 'calcolo-imu' ? '/ anno' : undefined}
+              tone="ink"
+            />
+          </div>
+
+          {/* Sparkline / BarComparison */}
+          {Array.isArray(results?.breakdownAnnuale) && results.breakdownAnnuale.length > 0 ? (
+            <div className="mt-4 rounded-md border border-line bg-canvas-2 p-3">
+              <Sparkline rows={results.breakdownAnnuale} height={80} ariaLabel="Andamento TFR anno per anno" />
+            </div>
+          ) : null}
+          {Array.isArray(results?.breakdownAliquote) && results.breakdownAliquote.length > 0 ? (
+            <div className="mt-4 rounded-md border border-line bg-canvas-2 p-3">
+              <BarComparison bars={results.breakdownAliquote} height={120} ariaLabel="Confronto aliquote IMU" />
+            </div>
+          ) : null}
+        </Card>
+      ) : null}
+
+      {/* ── CARD 3: breakdown secondario ─────────────────────────── */}
       {isValid && results ? (
-        <LiquidCard emphasis="primary" className="space-y-3">
-          <h2 className="flex items-center gap-2 font-serif text-lg font-semibold text-primary-fg">
-            <TonalIcon path={ICONS.trendingUp} size="sm" />
-            Dettaglio anno per anno
-          </h2>
-
+        <Card>
+          <p className="label-mono mb-4">Dettaglio</p>
           <dl className="grid gap-3 sm:grid-cols-2">
             {tool.outputs
               .filter((o) => o.name !== 'errore' && o.name !== mainOutput.name)
@@ -315,10 +229,10 @@ export default function CalculatorTemplate({ tool, relatedToolCallout }: Props) 
                 return (
                   <div
                     key={out.name}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-glass bg-surface px-3 py-2"
+                    className="flex items-center justify-between gap-3 rounded-md border border-line bg-canvas-2 px-3.5 py-2.5"
                   >
-                    <dt className="text-xs text-tertiary-fg">{out.label}</dt>
-                    <dd className="font-mono text-sm font-semibold text-primary-fg">
+                    <dt className="text-[12.5px] text-ink-2">{out.label}</dt>
+                    <dd className="font-mono text-[14px] font-medium text-ink">
                       {useCount ? (
                         <CounterUp
                           value={numValue}
@@ -333,24 +247,47 @@ export default function CalculatorTemplate({ tool, relatedToolCallout }: Props) 
                 );
               })}
           </dl>
-        </LiquidCard>
+        </Card>
       ) : null}
 
-      {computeError ? (
-        <div className="rounded-2xl border border-red-500/40 bg-red-500/10 p-4 text-sm text-red-300">
-          <strong>Errore di configurazione:</strong> {computeError}
-        </div>
+      {errorMsg ? (
+        <Card>
+          <p className="rounded-md border border-line bg-canvas-2 p-4 text-[13px] text-ink-2">
+            {errorMsg}
+          </p>
+        </Card>
       ) : null}
 
-      {/* CARD 4: Related tool callout */}
-      {relatedToolCallout ? (
-        <RelatedToolCallout
+      {/* ── Cross-link al tool correlato ─────────────────────────── */}
+      {relatedToolCallout && isValid ? (
+        <a
           href={relatedToolCallout.href}
-          message={relatedToolCallout.message}
-          cta={relatedToolCallout.cta}
-          categoryLabel={relatedToolCallout.categoryLabel}
-        />
+          className="group flex items-center gap-4 rounded-md border border-line bg-surface p-4 transition hover:bg-canvas-2"
+        >
+          <IconChip path={ICONS.calculator} size="sm" />
+          <div className="flex-1">
+            <p className="label-mono mb-1">Passa al prossimo</p>
+            <p className="text-[14px] text-ink">
+              {relatedToolCallout.message}{' '}
+              <span className="text-accent-ink underline-offset-2 group-hover:underline">
+                {relatedToolCallout.cta}
+              </span>
+            </p>
+          </div>
+          <span
+            aria-hidden="true"
+            className="icon-action"
+          >
+            <svg viewBox="0 0 20 20" fill="currentColor" className="h-3.5 w-3.5">
+              <path
+                fillRule="evenodd"
+                d="M5.293 7.293a1 1 0 0 1 1.414 0L10 10.586l3.293-3.293a1 1 0 1 1 1.414 1.414l-4 4a1 1 0 0 1-1.414 0l-4-4a1 1 0 0 1 0-1.414z"
+                clipRule="evenodd"
+              />
+            </svg>
+          </span>
+        </a>
       ) : null}
-    </div>
+    </>
   );
 }

@@ -20,6 +20,7 @@ node_modules/
 .next/
 .next.bak/
 .next.bak2/
+.next.bak*/
 *.tsbuildinfo
 
 # Backup / build artifacts

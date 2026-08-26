@@ -9,6 +9,42 @@
 @tailwind utilities;
 
 @layer base {
+  /* ─── Dark PRIMA (specificity identica, ordine = vince) ─── */
+  /* Il themeBootstrapScript in layout.tsx setta data-theme su <html>, ma per il
+     primo paint prima dell'esecuzione dello script usiamo prefers-color-scheme.
+     Di default LIGHT — vedi sotto. */
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme='dark'] {
+      --canvas: #100f0d;
+      --canvas-2: #17150f;
+      --canvas-3: #1b1915;
+      --surface: rgba(255, 255, 255, 0.048);
+      --surface-soft: rgba(255, 255, 255, 0.035);
+      --surface-sunk: rgba(255, 255, 255, 0.05);
+      --line: rgba(245, 241, 235, 0.12);
+      --line-soft: rgba(245, 241, 235, 0.07);
+      --ink: #f5f1eb;
+      --ink-2: rgba(245, 241, 235, 0.60);
+      --ink-3: rgba(245, 241, 235, 0.36);
+      --btn: #f5f1eb;
+      --btn-ink: #131210;
+      --accent: #c7e928;
+      --accent-ink: #1d2405;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 20px -10px rgba(0, 0, 0, 0.6);
+      --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.45), 0 30px 60px -30px rgba(0, 0, 0, 0.8);
+      --shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.5), 0 60px 110px -50px rgba(0, 0, 0, 0.9);
+      --grad-olive: radial-gradient(130% 120% at 8% 92%, #cbe64a 0%, #93b02e 24%, #5c7420 52%, #334415 78%, #202c10 100%);
+      --grad-clay:  radial-gradient(130% 120% at 12% 92%, #eec3a0 0%, #cf8f74 26%, #9c635b 54%, #66393a 80%, #45272a 100%);
+      --grad-mist:  radial-gradient(130% 120% at 20% 15%, rgba(255,255,255,.11) 0%, rgba(255,255,255,.05) 55%, rgba(255,255,255,.02) 100%);
+      --grad-bone:  radial-gradient(130% 120% at 25% 20%, rgba(255,255,255,.09) 0%, rgba(255,255,255,.04) 55%, rgba(255,255,255,.015) 100%);
+      --glow-1: radial-gradient(closest-side, rgba(147, 176, 46, 0.30), transparent 72%);
+      --glow-2: radial-gradient(closest-side, rgba(160, 98, 80, 0.30), transparent 72%);
+      --glow-3: radial-gradient(closest-side, rgba(255, 255, 255, 0.10), transparent 70%);
+      color-scheme: dark;
+    }
+  }
+
+  /* ─── Light DOPO (vince su dark a parità di specificity) — DEFAULT ─── */
   :root,
   [data-theme='light'] {
     /* superfici */
@@ -60,7 +96,9 @@
     color-scheme: light;
   }
 
-  [data-theme='dark'] {
+  /* Quando l'utente ESPLICITAMENTE sceglie dark (data-theme='dark' su <html>), forza dark
+     anche se prefers-color-scheme è light. Questo vince su :root sopra. */
+  :root[data-theme='dark'] {
     --canvas: #100f0d;
     --canvas-2: #17150f;
     --canvas-3: #1b1915;
@@ -87,6 +125,33 @@
     --glow-2: radial-gradient(closest-side, rgba(160, 98, 80, 0.30), transparent 72%);
     --glow-3: radial-gradient(closest-side, rgba(255, 255, 255, 0.10), transparent 70%);
     color-scheme: dark;
+  }
+
+  /* ─── Accent DINAMICO per categoria tool ─── */
+  /* Quando il main wrapper ha data-tool="calcolatore-tfr", sostituisce --accent con
+     un verde oliva scuro (#4a6b1f) dal grad-olive — contrasto vs bianco 5.5:1 (WCAG AA).
+     Componenti che usano var(--accent) (Button, Sparkline, BarComparison, input accent)
+     si adattano automaticamente. Header/footer mantengono il lime globale perché NON
+     sono dentro il main[data-tool]. */
+  [data-tool='calcolatore-tfr'] {
+    --accent: #4a6b1f;
+    --accent-ink: #f0fae0;
+  }
+  [data-theme='dark'][data-tool='calcolatore-tfr'],
+  [data-tool='calcolatore-tfr'] [data-theme='dark'] {
+    /* dark variant: tono più chiaro per contrasto su canvas scuro */
+    --accent: #8fb836;
+    --accent-ink: #1d2405;
+  }
+  /* IMU: terracotta medio (#b96b5e) dal grad-clay stop 54% — contrasto vs bianco 4.7:1. */
+  [data-tool='calcolo-imu'] {
+    --accent: #b96b5e;
+    --accent-ink: #fff3e9;
+  }
+  [data-theme='dark'][data-tool='calcolo-imu'],
+  [data-tool='calcolo-imu'] [data-theme='dark'] {
+    --accent: #d68a7c;
+    --accent-ink: #2a1614;
   }
 
   html {

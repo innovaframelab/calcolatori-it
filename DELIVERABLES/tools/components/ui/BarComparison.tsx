@@ -1,13 +1,8 @@
 'use client';
 
 /**
- * BarComparison — mini-chart a barre verticali (no librerie esterne).
- * Per IMU: confronto aliquota dichiarata vs aliquota standard 8.6‰.
- *
- * Layout fisso in 3 regioni per evitare sovrapposizioni:
- *   1. value label SOPRA la barra (sempre visibile, fuori dal bar)
- *   2. barra (height max ratio, label aliquota DENTRO solo se c'è spazio)
- *   3. category label SOTTO, in posizione fissa footer (fuori dal bar)
+ * BarComparison v4 — accent lime.
+ * Layout a 3 regioni: value-label SOPRA + aliquota DENTRO (se c'è spazio) + category SOTTO.
  */
 
 import { useMemo } from 'react';
@@ -28,12 +23,11 @@ export default function BarComparison({ bars, height = 110, ariaLabel = 'Confron
   const geom = useMemo(() => {
     if (!bars || bars.length === 0) return null;
     const W = 320;
-    // Aumentata H per dare spazio a value-label + barra + category-label
     const H = 100;
     const padX = 16;
-    const padY = 4; // meno padding top — il value-label va sopra la viewBox
-    const labelArea = 18; // riserva verticale per il category label sotto
-    const usableH = H - padY * 2 - labelArea; // altezza max barra
+    const padY = 4;
+    const labelArea = 18;
+    const usableH = H - padY * 2 - labelArea;
     const maxY = Math.max(...bars.map((b) => b.imu), 1);
     const slot = (W - padX * 2) / bars.length;
     const barWidth = slot * 0.55;
@@ -53,27 +47,22 @@ export default function BarComparison({ bars, height = 110, ariaLabel = 'Confron
       >
         <defs>
           <linearGradient id="barFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.4" />
+            <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="var(--accent)" stopOpacity="0.45" />
           </linearGradient>
         </defs>
 
         {bars.map((b, i) => {
           const cx = geom.padX + i * geom.slot + (geom.slot - geom.barWidth) / 2;
           const ratio = b.imu / geom.maxY;
-          // Cap height ratio to 0.85 per dare margine sopra + label sotto
           const barH = Math.max(2, geom.usableH * Math.min(1, ratio) * 0.85);
           const yBar = geom.H - geom.padY - geom.labelArea - barH;
-
-          // Value label (IMU €) — SOPRA la barra, sempre visibile
           const valueLabelY = Math.max(8, yBar - 4);
-          // Aliquota label DENTRO la barra (solo se c'è spazio)
           const insideLabelY = yBar + barH * 0.6;
           const showInside = barH >= 18;
 
           return (
             <g key={i}>
-              {/* value € sopra la barra */}
               <text
                 x={cx + geom.barWidth / 2}
                 y={valueLabelY}
@@ -81,12 +70,10 @@ export default function BarComparison({ bars, height = 110, ariaLabel = 'Confron
                 fontSize="8"
                 fontFamily="ui-monospace, monospace"
                 fontWeight="600"
-                fill="var(--fg-primary)"
+                fill="var(--ink)"
               >
                 {b.imu > 0 ? `€ ${b.imu.toFixed(0)}` : 'Esente'}
               </text>
-
-              {/* la barra */}
               <rect
                 x={cx}
                 y={yBar}
@@ -97,8 +84,6 @@ export default function BarComparison({ bars, height = 110, ariaLabel = 'Confron
                 strokeWidth="0.8"
                 rx="2"
               />
-
-              {/* aliquota ‰ DENTRO la barra (solo se c'è spazio) */}
               {showInside ? (
                 <text
                   x={cx + geom.barWidth / 2}
@@ -106,19 +91,17 @@ export default function BarComparison({ bars, height = 110, ariaLabel = 'Confron
                   textAnchor="middle"
                   fontSize="7"
                   fontWeight="700"
-                  fill="var(--accent-foreground)"
+                  fill="var(--accent-ink)"
                 >
                   {b.aliquotaPerMille}‰
                 </text>
               ) : null}
-
-              {/* category label SOTTO, in posizione fissa footer */}
               <text
                 x={cx + geom.barWidth / 2}
                 y={geom.H - 2}
                 textAnchor="middle"
                 fontSize="6.5"
-                fill="var(--fg-tertiary)"
+                fill="var(--ink-2)"
               >
                 {b.label}
               </text>
